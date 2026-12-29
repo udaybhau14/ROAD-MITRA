@@ -20,7 +20,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f4f7fb]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#f4f7fb]">
       {/* Navbar */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -171,14 +171,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.96 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-md"
+            className="fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:bottom-4 sm:right-4 sm:w-full sm:max-w-md"
           >
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close assistant"
-                className="absolute -top-3 -right-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-700"
+                className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-slate-900/90 text-white shadow-lg hover:bg-slate-700 sm:-right-2 sm:-top-3 sm:bg-slate-900"
               >
                 <X className="h-4 w-4" />
               </button>

@@ -111,7 +111,7 @@ export function AdminPage() {
         </div>
 
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[560px] text-left text-xs">
             <thead>
               <tr className="border-b border-slate-200 text-slate-500">
                 <th className="py-2 pr-3">Bus</th>
@@ -146,24 +146,24 @@ export function AdminPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <form onSubmit={addStop} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
           <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900"><Plus className="h-4 w-4 text-blue-600" /> Add Bus Stop</h3>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <input required placeholder="Stop ID (e.g. KMP)" value={newStop.stop_id} onChange={(e) => setNewStop({ ...newStop, stop_id: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2" />
-            <input required placeholder="Stop Name" value={newStop.stop_name} onChange={(e) => setNewStop({ ...newStop, stop_name: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2" />
-            <input required placeholder="Latitude" value={newStop.latitude} onChange={(e) => setNewStop({ ...newStop, latitude: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2" />
-            <input required placeholder="Longitude" value={newStop.longitude} onChange={(e) => setNewStop({ ...newStop, longitude: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2" />
+          <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+            <input required placeholder="Stop ID (e.g. KMP)" value={newStop.stop_id} onChange={(e) => setNewStop({ ...newStop, stop_id: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2.5" />
+            <input required placeholder="Stop Name" value={newStop.stop_name} onChange={(e) => setNewStop({ ...newStop, stop_name: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2.5" />
+            <input required placeholder="Latitude" value={newStop.latitude} onChange={(e) => setNewStop({ ...newStop, latitude: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2.5" />
+            <input required placeholder="Longitude" value={newStop.longitude} onChange={(e) => setNewStop({ ...newStop, longitude: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2.5" />
           </div>
           <button type="submit" className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-bold text-white hover:bg-blue-800">Add Stop</button>
         </form>
 
         <form onSubmit={addBus} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
           <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900"><Plus className="h-4 w-4 text-emerald-600" /> Add Simulated Bus</h3>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <input required placeholder="Bus ID (e.g. RM-BUS-401)" value={newBus.bus_id} onChange={(e) => setNewBus({ ...newBus, bus_id: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2" />
-            <input required placeholder="Bus Name" value={newBus.bus_name} onChange={(e) => setNewBus({ ...newBus, bus_name: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2" />
-            <select value={newBus.route_id} onChange={(e) => setNewBus({ ...newBus, route_id: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2">
+          <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+            <input required placeholder="Bus ID (e.g. RM-BUS-401)" value={newBus.bus_id} onChange={(e) => setNewBus({ ...newBus, bus_id: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2.5" />
+            <input required placeholder="Bus Name" value={newBus.bus_name} onChange={(e) => setNewBus({ ...newBus, bus_name: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2.5" />
+            <select value={newBus.route_id} onChange={(e) => setNewBus({ ...newBus, route_id: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2.5">
               {routes.map((r) => <option key={r.route_id} value={r.route_id}>{r.route_name}</option>)}
             </select>
-            <input required placeholder="Departure (e.g. 10:00 AM)" value={newBus.departure_time} onChange={(e) => setNewBus({ ...newBus, departure_time: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2" />
+            <input required placeholder="Departure (e.g. 10:00 AM)" value={newBus.departure_time} onChange={(e) => setNewBus({ ...newBus, departure_time: e.target.value })} className="rounded-lg border border-slate-200 px-3 py-2.5" />
           </div>
           <button type="submit" className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700">Create Bus &amp; Timetable</button>
         </form>

@@ -46,7 +46,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+        <div className="fixed left-3 right-3 top-24 z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
           <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-4 py-2.5">
             <span className="text-xs font-bold text-slate-800">Arrival &amp; Delay Alerts</span>
             <button

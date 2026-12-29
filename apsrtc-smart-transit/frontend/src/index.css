@@ -21,10 +21,13 @@ html {
   scroll-behavior: smooth;
 }
 
+html,
 body {
   font-family: var(--font-sans);
   background-color: #f4f7fb;
   color: #0f172a;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
 .glass-card {

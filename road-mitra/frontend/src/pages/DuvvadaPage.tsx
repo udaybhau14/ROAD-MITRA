@@ -101,7 +101,7 @@ export function DuvvadaPage() {
             <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-[10px] font-bold text-red-700">DVV</span>
           </div>
 
-          <div className="mt-3 grid grid-cols-6 gap-1 rounded-xl bg-slate-100 p-1 text-[10px] font-bold">
+          <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 text-[11px] font-bold sm:grid-cols-6 sm:text-[10px]">
             {(
               [
                 ["routes", "Routes"],
@@ -368,14 +368,14 @@ export function DuvvadaPage() {
       </div>
 
       {/* Right Full-Height Color-Coded Map */}
-      <div className="relative flex-1 min-h-[420px]">
+      <div className="relative h-[55vh] min-h-[340px] flex-1 lg:h-auto lg:min-h-[420px]">
         <DuvvadaMap
           stops={activeRoute?.stops ?? []}
           villages={tab === "villages" || tab === "routes" ? villages : []}
           landmarks={tab === "landmarks" ? landmarks : []}
           liveVehicles={tab === "live" ? (live?.data ?? []) : []}
         />
-        <div className="absolute bottom-4 left-4 z-[400] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-[10px] shadow-md backdrop-blur space-y-1">
+        <div className="absolute bottom-3 left-3 right-3 z-[400] max-w-md rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-[10px] shadow-md backdrop-blur space-y-1 sm:right-auto">
           <div className="font-bold text-slate-800">Map Marker Legend</div>
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-slate-600">
             <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-green-600" /> Start</span>

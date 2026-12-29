@@ -212,7 +212,7 @@ export function TrackingPage() {
       </div>
 
       {/* Interactive Map */}
-      <div className="relative flex-1 min-h-[420px]">
+      <div className="relative h-[55vh] min-h-[340px] flex-1 lg:h-auto lg:min-h-[420px]">
         <RoadMitraMap
           stops={snap?.predicted_etas ?? []}
           busPosition={snap?.simulated_position ?? null}

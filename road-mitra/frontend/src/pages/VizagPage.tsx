@@ -123,7 +123,7 @@ export function VizagPage() {
   return (
     <div className="flex flex-col lg:h-[calc(100vh-6rem)] lg:flex-row">
       {/* Clean, open map-focused sidebar */}
-      <div className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-[440px] lg:border-r lg:border-b-0">
+      <div className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-[400px] xl:w-[440px] lg:border-r lg:border-b-0">
         {/* Compact Header */}
         <div className="border-b border-slate-200 px-4 py-3">
           <div className="flex items-center justify-between">
@@ -496,13 +496,13 @@ export function VizagPage() {
       </div>
 
       {/* Full-Height Interactive Map */}
-      <div className="relative flex-1 min-h-[420px]">
+      <div className="relative h-[55vh] min-h-[340px] flex-1 lg:h-auto lg:min-h-[420px]">
         <RoadMitraMap
           stops={mapStops}
           passengerLocation={passengerLoc}
           busName={`Visakhapatnam Bus ${selectedNum}`}
         />
-        <div className="absolute bottom-4 left-4 z-[400] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-[11px] shadow-md backdrop-blur">
+        <div className="absolute bottom-3 left-3 right-3 z-[400] rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-[11px] shadow-md backdrop-blur sm:right-auto sm:max-w-xs">
           <div className="font-bold text-slate-800">Visakhapatnam Route Map</div>
           <div className="text-slate-500">
             Showing Bus <strong>{selectedNum}</strong> ({direction}) • {mapStops.length} stops

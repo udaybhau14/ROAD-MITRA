@@ -91,7 +91,7 @@ export function LiveTrackingPage() {
   const isUnavailable = !feedStatus || feedStatus.status === "UNAVAILABLE";
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col lg:flex-row">
+    <div className="flex min-h-[calc(100dvh-4rem)] flex-col lg:h-[calc(100dvh-4rem)] lg:flex-row">
       {/* Left Sidebar Panel */}
       <div className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-[370px] lg:border-r lg:border-b-0">
         <div className="border-b border-slate-200 p-4">
@@ -238,7 +238,7 @@ export function LiveTrackingPage() {
       </div>
 
       {/* Right Full-Height Map */}
-      <div className="relative flex-1 min-h-[380px]">
+      <div className="relative h-[58vh] min-h-[360px] flex-1 lg:h-auto">
         <TrackingMap
           vehicles={filteredVehicles}
           selectedVehicle={selectedVehicle}
@@ -248,7 +248,7 @@ export function LiveTrackingPage() {
         />
 
         {/* Map Legend */}
-        <div className="glass-card absolute bottom-4 left-4 z-[400] rounded-xl px-3.5 py-2.5 text-[11px] shadow-lg">
+        <div className="glass-card absolute bottom-3 left-3 z-[400] max-w-[calc(100%-1.5rem)] rounded-xl px-3 py-2 text-[10px] shadow-lg sm:bottom-4 sm:left-4 sm:px-3.5 sm:py-2.5 sm:text-[11px]">
           <div className="font-bold text-slate-800">Map Legend</div>
           <div className="mt-1.5 space-y-1 text-slate-600">
             <div className="flex items-center gap-2">

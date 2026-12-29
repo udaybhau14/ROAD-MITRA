@@ -82,7 +82,7 @@ export function AssistantPanel({
     <div
       className={cn(
         "flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl",
-        compact ? "h-[540px]" : "h-[calc(100vh-11rem)] min-h-[580px]",
+        compact ? "h-[min(78dvh,540px)]" : "h-[calc(100dvh-9rem)] min-h-[460px]",
       )}
     >
       {/* Header */}
@@ -174,7 +174,7 @@ export function AssistantPanel({
               )}
               <div
                 className={cn(
-                  "max-w-[82%] rounded-2xl px-4 py-2.5 text-sm shadow-sm",
+                  "max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm sm:max-w-[82%] sm:px-4",
                   msg.role === "user"
                     ? "rounded-tr-sm bg-[#1d5bd6] text-white"
                     : "rounded-tl-sm border border-slate-200 bg-white text-slate-800",

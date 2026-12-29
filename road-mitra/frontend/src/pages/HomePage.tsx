@@ -48,7 +48,7 @@ export function HomePage() {
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-blue-200">
               <Bus className="h-3.5 w-3.5" /> BTech Final-Year Innovation Project
             </span>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
               Road Mitra: <span className="text-sky-300">Smart Bus Simulation &amp; Dynamic ETA</span>
             </h1>
             <p className="mt-4 text-base text-blue-100/90 sm:text-lg">
@@ -88,28 +88,28 @@ export function HomePage() {
             </div>
           </form>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
             <Link
               to="/tracking?busId=RM-BUS-101"
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow hover:bg-sky-300"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow hover:bg-sky-300 sm:w-auto"
             >
               <Navigation className="h-4 w-4" /> Launch Eluru → Nuzvid Simulation
             </Link>
             <Link
               to="/vizag"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow hover:bg-emerald-300"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow hover:bg-emerald-300 sm:w-auto"
             >
               <MapPin className="h-4 w-4" /> Visakhapatnam 42+ Bus Network
             </Link>
             <Link
               to="/duvvada"
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-5 py-2.5 text-sm font-bold text-slate-950 shadow hover:bg-amber-200"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-300 px-5 py-2.5 text-sm font-bold text-slate-950 shadow hover:bg-amber-200 sm:w-auto"
             >
               <Bus className="h-4 w-4" /> Duvvada Station Hub
             </Link>
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/20"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/20 sm:w-auto"
             >
               Passenger Dashboard <ArrowRight className="h-4 w-4" />
             </Link>
