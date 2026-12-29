@@ -108,10 +108,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="flex-1">{children}</main>
-
-      <footer className="mt-14 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
-        <strong>Road Mitra</strong> — BTech Final-Year Smart Transport Simulation &amp; Dynamic ETA Prediction System (Sample Demonstration Data).
-      </footer>
     </div>
   );
 }
