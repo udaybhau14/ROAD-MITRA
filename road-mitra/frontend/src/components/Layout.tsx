@@ -61,6 +61,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2">
+            <a
+              href="/transit/assistant"
+              className="hidden items-center gap-1 rounded-lg bg-indigo-700 px-3 py-1.5 text-[11px] font-bold text-white shadow-sm hover:bg-indigo-800 sm:inline-flex"
+            >
+              AI Voice (EN/తెలుగు)
+            </a>
             <NotificationBell />
             <button
               type="button"

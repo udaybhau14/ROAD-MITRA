@@ -1,0 +1,74 @@
+worker_processes 1;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    sendfile on;
+    keepalive_timeout 65;
+
+    server {
+        listen ${PORT};
+        server_name _;
+
+        # ── Road Mitra Backend (FastAPI on 8001) ─────────────────────────────
+        location /api/ {
+            proxy_pass http://127.0.0.1:8001/api/;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        location = /docs {
+            proxy_pass http://127.0.0.1:8001/docs;
+            proxy_set_header Host $host;
+        }
+
+        location = /openapi.json {
+            proxy_pass http://127.0.0.1:8001/openapi.json;
+            proxy_set_header Host $host;
+        }
+
+        # ── APSRTC Smart Transit Backend (Express + Socket.IO on 4000) ───────
+        location /transit/api/ {
+            proxy_pass http://127.0.0.1:4000/api/;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        location /transit/socket.io/ {
+            proxy_pass http://127.0.0.1:4000/socket.io/;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_set_header Host $host;
+            proxy_read_timeout 86400;
+        }
+
+        # ── APSRTC Smart Transit Frontend (built with base=/transit/) ────────
+        location = /transit {
+            return 301 /transit/;
+        }
+
+        location /transit/ {
+            alias /var/www/apsrtc/;
+            index index.html;
+            try_files $uri $uri/ /transit/index.html;
+        }
+
+        # ── Road Mitra Frontend (primary root SPA) ───────────────────────────
+        location / {
+            root /var/www/road-mitra;
+            index index.html;
+            try_files $uri $uri/ /index.html;
+        }
+    }
+}

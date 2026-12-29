@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Bus, Clock, ExternalLink, MapPin, Navigation, Radio, Search, Building2, Home } from "lucide-react";
 import { DuvvadaMap, type DuvvadaLiveVehicle, type DuvvadaMapLandmark, type DuvvadaMapStop, type DuvvadaMapVillage } from "../components/DuvvadaMap";
 
-const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") || "http://localhost:8001";
+const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 
 interface DuvvadaRouteDTO {
   bus_number: string;
