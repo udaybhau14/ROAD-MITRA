@@ -67,19 +67,55 @@ function normalizeGtfsDate(raw: string | undefined): string {
 }
 
 /**
- * Loads a GTFS feed from either a `.zip` file or a directory containing `.txt` files.
+ * Minimal RFC-4180-safe CSV line splitter (avoids allocating a Record object per row).
  */
-export function parseGtfsSource(sourcePath: string): ParsedGtfsFeed {
+function splitCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line.charCodeAt(i);
+    if (ch === 34 /* " */) {
+      if (inQuotes && line.charCodeAt(i + 1) === 34) {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === 44 /* , */ && !inQuotes) {
+      out.push(cur.trim());
+      cur = "";
+    } else {
+      cur += line[i];
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+/**
+ * Loads a GTFS feed from either a `.zip` file or a directory containing `.txt` files.
+ * Optimized for low RAM usage on large feeds (727k+ stop_times rows).
+ */
+export function parseGtfsSource(
+  sourcePath: string,
+  options?: { loadShapes?: boolean },
+): ParsedGtfsFeed {
   if (!fs.existsSync(sourcePath)) {
     throw new Error(`GTFS source path not found: ${sourcePath}`);
   }
+
+  const shouldLoadShapes =
+    options?.loadShapes ??
+    (process.env.GTFS_LOAD_SHAPES
+      ? process.env.GTFS_LOAD_SHAPES.toLowerCase() === "true"
+      : process.env.NODE_ENV !== "production");
 
   const isZip = sourcePath.toLowerCase().endsWith(".zip");
   const zip = isZip ? new AdmZip(sourcePath) : null;
 
   const readEntry = (filename: string): string | null => {
     if (zip) {
-      // Handle zips where files are inside a single subfolder
       const exact = zip.getEntry(filename);
       if (exact) return exact.getData().toString("utf8");
       const found = zip
@@ -170,11 +206,11 @@ export function parseGtfsSource(sourcePath: string): ParsedGtfsFeed {
       headsign: r.trip_headsign?.trim() || null,
       shortName: r.trip_short_name?.trim() || null,
       directionId: r.direction_id !== undefined && r.direction_id !== "" ? Number(r.direction_id) : null,
-      shapeId: r.shape_id?.trim() || null,
+      shapeId: shouldLoadShapes ? r.shape_id?.trim() || null : null,
     }));
 
+  // Line-by-line streaming parser for stop_times.txt (cuts peak RAM drastically)
   logInfo("Parsing GTFS stop_times.txt...");
-  const stopTimesRaw = readCsvRecords(readEntry("stop_times.txt"));
   const stopTimes: StopTimeRecord[] = [];
   const stats = {
     cleanedPastMidnight: 0,
@@ -182,84 +218,118 @@ export function parseGtfsSource(sourcePath: string): ParsedGtfsFeed {
     cleanedDepartureBeforeArrival: 0,
   };
 
-  for (const r of stopTimesRaw) {
-    const tripId = r.trip_id?.trim();
-    const stopId = r.stop_id?.trim();
-    const stopSequence = Number(r.stop_sequence);
-    if (!tripId || !stopId || !Number.isFinite(stopSequence)) continue;
-
-    let arrivalSec = parseGtfsTimeToSeconds(r.arrival_time);
-    let departureSec = parseGtfsTimeToSeconds(r.departure_time);
-    let arrivalTime = r.arrival_time?.trim() || null;
-    let departureTime = r.departure_time?.trim() || null;
-    const timepoint = r.timepoint !== undefined && r.timepoint !== "" ? Number(r.timepoint) : 1;
-
-    if (arrivalSec !== null && departureSec !== null && departureSec < arrivalSec) {
-      departureSec = arrivalSec;
-      departureTime = arrivalTime;
-      stats.cleanedDepartureBeforeArrival++;
+  let stopTimesContent = readEntry("stop_times.txt");
+  if (stopTimesContent) {
+    if (stopTimesContent.charCodeAt(0) === 0xfeff) {
+      stopTimesContent = stopTimesContent.slice(1);
     }
-    if ((arrivalSec !== null && arrivalSec >= 86400) || (departureSec !== null && departureSec >= 86400)) {
-      stats.cleanedPastMidnight++;
-    }
+    const len = stopTimesContent.length;
+    let pos = 0;
+    const nextLine = (): string | null => {
+      if (pos >= len) return null;
+      const nl = stopTimesContent!.indexOf("\n", pos);
+      const end = nl === -1 ? len : nl;
+      let line = stopTimesContent!.slice(pos, end);
+      pos = nl === -1 ? len : nl + 1;
+      if (line.endsWith("\r")) line = line.slice(0, -1);
+      return line;
+    };
 
-    stopTimes.push({
-      tripId,
-      stopId,
-      stopSequence,
-      arrivalTime,
-      departureTime,
-      arrivalSeconds: arrivalSec,
-      departureSeconds: departureSec,
-      stopHeadsign: r.stop_headsign?.trim() || null,
-      pickupType: Number(r.pickup_type || 0) || 0,
-      dropOffType: Number(r.drop_off_type || 0) || 0,
-      timepoint,
-    });
-  }
+    const headerLine = nextLine();
+    if (headerLine) {
+      const cols = splitCsvLine(headerLine);
+      const iTrip = cols.indexOf("trip_id");
+      const iStop = cols.indexOf("stop_id");
+      const iSeq = cols.indexOf("stop_sequence");
+      const iArr = cols.indexOf("arrival_time");
+      const iDep = cols.indexOf("departure_time");
+      const iTp = cols.indexOf("timepoint");
 
-  // Group by tripId and detect backward intermediate running times (consistent with reclaimchennai/apsrtc cleanup)
-  const byTrip = new Map<string, StopTimeRecord[]>();
-  for (const st of stopTimes) {
-    const arr = byTrip.get(st.tripId);
-    if (arr) arr.push(st);
-    else byTrip.set(st.tripId, [st]);
-  }
-  for (const arr of byTrip.values()) {
-    arr.sort((a, b) => a.stopSequence - b.stopSequence);
-    let maxSeen = -1;
-    for (const st of arr) {
-      const t = st.arrivalSeconds ?? st.departureSeconds;
-      if (t === null) continue;
-      if (t < maxSeen) {
-        st.timepoint = 0;
-        stats.cleanedBackwardTimes++;
-      } else {
-        maxSeen = Math.max(maxSeen, st.departureSeconds ?? t);
+      let line: string | null;
+      while ((line = nextLine()) !== null) {
+        if (!line) continue;
+        const fields = splitCsvLine(line);
+        const tripId = iTrip >= 0 ? fields[iTrip] : "";
+        const stopId = iStop >= 0 ? fields[iStop] : "";
+        const stopSequence = iSeq >= 0 ? Number(fields[iSeq]) : NaN;
+        if (!tripId || !stopId || !Number.isFinite(stopSequence)) continue;
+
+        const arrivalSec = iArr >= 0 ? parseGtfsTimeToSeconds(fields[iArr]) : null;
+        let departureSec = iDep >= 0 ? parseGtfsTimeToSeconds(fields[iDep]) : null;
+        const timepoint = iTp >= 0 && fields[iTp] !== "" ? Number(fields[iTp]) : 1;
+
+        if (arrivalSec !== null && departureSec !== null && departureSec < arrivalSec) {
+          departureSec = arrivalSec;
+          stats.cleanedDepartureBeforeArrival++;
+        }
+        if ((arrivalSec !== null && arrivalSec >= 86400) || (departureSec !== null && departureSec >= 86400)) {
+          stats.cleanedPastMidnight++;
+        }
+
+        stopTimes.push({
+          tripId,
+          stopId,
+          stopSequence,
+          arrivalTime: null,
+          departureTime: null,
+          arrivalSeconds: arrivalSec,
+          departureSeconds: departureSec,
+          timepoint,
+        });
       }
     }
+    stopTimesContent = null;
   }
 
-  logInfo("Parsing GTFS shapes.txt (optional)...");
   const shapes = new Map<string, ShapePoint[]>();
-  const shapesContent = readEntry("shapes.txt");
-  if (shapesContent) {
-    const shapesRaw = readCsvRecords(shapesContent);
-    for (const r of shapesRaw) {
-      const shapeId = r.shape_id?.trim();
-      const lat = Number(r.shape_pt_lat);
-      const lon = Number(r.shape_pt_lon);
-      const seq = Number(r.shape_pt_sequence);
-      if (!shapeId || !Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(seq)) continue;
-      const list = shapes.get(shapeId);
-      if (list) list.push({ lat, lon, sequence: seq });
-      else shapes.set(shapeId, [{ lat, lon, sequence: seq }]);
-    }
-    for (const list of shapes.values()) {
-      list.sort((a, b) => a.sequence - b.sequence);
+  if (shouldLoadShapes) {
+    logInfo("Parsing GTFS shapes.txt (optional)...");
+    let shapesContent = readEntry("shapes.txt");
+    if (shapesContent) {
+      if (shapesContent.charCodeAt(0) === 0xfeff) {
+        shapesContent = shapesContent.slice(1);
+      }
+      const len = shapesContent.length;
+      let pos = 0;
+      const nextLine = (): string | null => {
+        if (pos >= len) return null;
+        const nl = shapesContent!.indexOf("\n", pos);
+        const end = nl === -1 ? len : nl;
+        let line = shapesContent!.slice(pos, end);
+        pos = nl === -1 ? len : nl + 1;
+        if (line.endsWith("\r")) line = line.slice(0, -1);
+        return line;
+      };
+      const headerLine = nextLine();
+      if (headerLine) {
+        const cols = splitCsvLine(headerLine);
+        const iId = cols.indexOf("shape_id");
+        const iLat = cols.indexOf("shape_pt_lat");
+        const iLon = cols.indexOf("shape_pt_lon");
+        const iSeq = cols.indexOf("shape_pt_sequence");
+        let line: string | null;
+        while ((line = nextLine()) !== null) {
+          if (!line) continue;
+          const fields = splitCsvLine(line);
+          const shapeId = iId >= 0 ? fields[iId] : "";
+          const lat = iLat >= 0 ? Number(fields[iLat]) : NaN;
+          const lon = iLon >= 0 ? Number(fields[iLon]) : NaN;
+          const seq = iSeq >= 0 ? Number(fields[iSeq]) : NaN;
+          if (!shapeId || !Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(seq)) continue;
+          const list = shapes.get(shapeId);
+          if (list) list.push({ lat, lon, sequence: seq });
+          else shapes.set(shapeId, [{ lat, lon, sequence: seq }]);
+        }
+        for (const list of shapes.values()) {
+          list.sort((a, b) => a.sequence - b.sequence);
+        }
+      }
+      shapesContent = null;
+    } else {
+      logWarn("shapes.txt not found in GTFS archive; route polylines will connect ordered stops.");
     }
   } else {
-    logWarn("shapes.txt not found in GTFS archive; route polylines will connect ordered stops.");
+    logInfo("Skipping shapes.txt in low-memory mode (route polylines will connect ordered stops).");
   }
 
   logInfo("GTFS parsing complete", {

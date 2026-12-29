@@ -11,6 +11,8 @@ echo "Starting unified ROAD MITRA + APSRTC Smart Transit on port ${PUBLIC_PORT}.
 ) &
 
 # 2. Fetch real APSRTC GTFS archive (if missing) and start APSRTC Node backend
+#    Runs in low-memory mode (shapes.txt skipped unless GTFS_LOAD_SHAPES=true)
+#    and auto-restarts if the process ever exits unexpectedly.
 (
   cd /app/apsrtc-smart-transit/backend
   GTFS_FILE="/app/apsrtc-smart-transit/backend/data/apsrtc-gtfs.zip"
@@ -22,7 +24,12 @@ echo "Starting unified ROAD MITRA + APSRTC Smart Transit on port ${PUBLIC_PORT}.
   fi
   export PORT=4000
   export NODE_ENV=production
-  exec node dist/server.js
+  export GTFS_LOAD_SHAPES="${GTFS_LOAD_SHAPES:-false}"
+  while true; do
+    node --max-old-space-size=384 dist/server.js
+    echo "WARN: APSRTC Node backend exited; restarting in 3s..."
+    sleep 3
+  done
 ) &
 
 # 3. Render Nginx config with Railway's dynamic $PORT and start in foreground

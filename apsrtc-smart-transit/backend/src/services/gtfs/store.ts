@@ -153,6 +153,8 @@ export class TransitStore {
 
     this.shapes = feed.shapes;
     this.stopTimesCount = feed.stopTimes.length;
+    // Release flat stopTimes array so GC reclaims it immediately
+    feed.stopTimes.length = 0;
     this.mode = "gtfs-memory";
     this.sourceDescription = sourceDescription;
     this.loadedAt = new Date().toISOString();
