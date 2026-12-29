@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: apsrtc-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: apsrtc
+      POSTGRES_PASSWORD: apsrtc_dev_password
+      POSTGRES_DB: apsrtc_transit
+    ports:
+      - "5432:5432"
+    volumes:
+      - apsrtc_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apsrtc -d apsrtc_transit"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: apsrtc-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.example
+    environment:
+      DATABASE_URL: postgresql://apsrtc:apsrtc_dev_password@postgres:5432/apsrtc_transit?schema=public
+      PORT: "4000"
+      FRONTEND_URL: http://localhost:5173
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: apsrtc-frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:4000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  apsrtc_pgdata:

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+*.log
+*.pb
+*.pkl
+backend/data/*.zip
+backend/data/gtfs/
+coverage/
+.DS_Store
+Thumbs.db

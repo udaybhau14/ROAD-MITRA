@@ -1,0 +1,11 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+sqlalchemy>=2.0.30
+numpy>=1.26.0
+python-dotenv>=1.0.1
+# Optional ML & Analytics extensions:
+# pandas>=2.2.0
+# scikit-learn>=1.5.0
+# Optional Firebase Firestore adapter:
+# firebase-admin>=6.5.0

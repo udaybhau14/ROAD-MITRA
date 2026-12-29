@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+
+# Environment & secrets (NEVER commit)
+.env
+**/.env
+.env.local
+.env.*.local
+
+# Large downloaded transit datasets & caches
+*.zip
+*.pb
+*.pkl
+*.db
+*.sqlite
+*.sqlite3
+apsrtc-smart-transit/backend/data/
+road-mitra/backend/road_mitra.db
+
+# Python caches
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
